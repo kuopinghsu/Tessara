@@ -109,35 +109,31 @@ included; its size is known only after Vivado has built it.
 
 | | Default sizes | `full` | `nogpu` |
 |---|--:|--:|--:|
-| CPU | 357,000 | 174,000 | 256,000 |
-| GPU | 317,000 | 213,000 | - |
+| CPU | 359,000 | 175,000 | 258,000 |
+| GPU | 282,000 | 213,000 | - |
 | Rest of the SoC | 4,000 | 4,000 | 4,000 |
-| **Sum** | **678,000** | **391,000** | **260,000** |
-| Part of the LUTs of the XCKU15P | 130 % | **75 %** | 50 % |
+| **Sum** | **645,000** | **392,000** | **262,000** |
+| Part of the LUTs of the XCKU15P | 123 % | **75 %** | 50 % |
 | DSPs | 1,056 | 975 | 30 |
-| Block RAMs of CPU and GPU | | 163 | 72 |
+| Block RAMs of CPU and GPU | 192 | 163 | 72 |
 
-The first column has the registers of the CPU in LUT RAM too (`LV_RF_LUTRAM=1`), and the GPU before its bus arbiter and its list of
-clipping rectangles became smaller. Both changes are now in every size; the default sizes have not been measured again.
+Measured with Tessara-RV64 906b245 and Tessara-VG 4fb66e1. The first column has the registers of the CPU in LUT RAM too
+(`LV_RF_LUTRAM=1`), which is not the default: they need about 29,000 LUTs that way, and 140,000 as flip-flops.
 
-What makes `full` smaller, besides the registers in LUT RAM:
+What makes `full` smaller than the first column:
 
 | Change | LUTs |
 |---|--:|
-| GPU: dividers of the colour pipelines as DSPs with a table | -17,000 |
-| GPU: arbiter of the bus without a division | -24,000 |
-| GPU: fewer dividers, one set-up engine for the filter | -24,000 |
-| GPU: list of clipping rectangles in LUT RAM | -2,000 |
+| CPU: smaller queues and fewer registers, one load per cycle | -162,000 |
 | CPU: multipliers in DSPs | -22,000 |
-| CPU: one load per cycle, smaller queues | -38,000 |
+| GPU: one tiler, 8 lanes, smaller texture cache, fewer dividers, one set-up engine for the filter | -52,000 |
+| GPU: colours in DSPs with a table instead of dividers | -17,000 |
 
 Yosys counts every LUT for itself, but the FPGA can put two small ones into one place, so Vivado should need fewer. The clock
 frequencies of 50 and 100 MHz are not checked: that needs Vivado as well.
 
 If it is still too large or too slow: a core with 2 issues (about 187,000 LUTs before these changes, against 234,000 with 4), or
 `nogpu`.
-
-The registers in LUT RAM need about 29,000 LUTs instead of 140,000 with the default sizes.
 
 ## Tests
 
