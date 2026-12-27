@@ -15,10 +15,10 @@
 // The core fetches instructions only from its cacheable range, which starts at 0x8000_0000 and has one end.  The boot
 // memory therefore lies above the DDR4.  Everything below 0x8000_0000 is uncached and strongly ordered.
 //
-// The caches of the core are not coherent with the other masters.  fence.i writes every changed line of its D-cache back, but
-// no instruction makes the core forget a line, so it could not see what the GPU has written.  Buffers that the CPU shares with
-// the GPU or the display therefore belong into the second GiB of the memory, and the CPU reaches them through the uncached
-// window.  The GPU and the display ignore address bit 31, so that one pointer, 0x4000_0000 and up, is right for all of them.
+// The caches of the core are not coherent with the other masters.  Buffers that the CPU shares with the GPU or the display
+// belong into the second GiB of the memory, which the CPU reaches through the uncached window.  Or it uses them cached, and
+// writes back and invalidates their lines with cbo.clean and cbo.inval (Zicbom), see docs/soc.md.  The GPU and the display
+// ignore address bit 31, so that one pointer, 0x4000_0000 and up, is right for all of them.
 // ============================================================================
 // TS_GPU=0: without Tessara-VG
 `ifndef TS_GPU

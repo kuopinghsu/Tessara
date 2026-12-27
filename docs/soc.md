@@ -36,10 +36,18 @@ The clocks need no relation to each other. The display comes first at the memory
 | `0x8000_0000` | 4 GiB | DDR4, cached |
 | `0x1_8000_0000` | 64 KiB | boot memory, the CPU starts here |
 
-**Memory that the CPU shares with GPU or display.** The caches of the CPU do not see what others write. `fence.i` writes the
-changed lines of the D-cache back, but no instruction makes the CPU forget a line. Use the uncached window for such buffers. GPU and
-display ignore address bit 31, so one pointer from `0x4000_0000` up is right for all of them. They reach the first 2 GiB of the
-memory. A GPU address below `0x4000_0000` gives an error instead of overwriting memory.
+**Memory that the CPU shares with GPU or display.** The caches of the CPU do not see what others write, and the others do not see what
+is only in the cache. There are two ways to share a buffer:
+
+* The uncached window. Nothing else is needed, but every access of the CPU goes to the memory. The first program does it this way.
+* Cached memory, with the instructions of Zicbom for every line of 64 bytes. Before the GPU or the display reads what the CPU has
+  written: `cbo.clean`, then `fence`. Before the GPU writes: `cbo.inval`, or `cbo.flush` if the lines may hold data that are still
+  needed. After it has finished, and before the CPU reads: `fence`, then `cbo.inval` again, because the CPU may have read ahead
+  meanwhile. Details: `Tessara-RV64/docs/architecture.md`.
+
+GPU and display ignore address bit 31, so one pointer from `0x4000_0000` up is right for all of them; the CPU reaches the same memory
+cached at `0x8000_0000` more. They reach the first 2 GiB of the memory. A GPU address below `0x4000_0000` gives an error instead of
+overwriting memory.
 
 ## HDMI
 
@@ -138,6 +146,7 @@ The registers in LUT RAM need about 29,000 LUTs instead of 140,000 with the defa
 | SoC: first program and debugger, `default`, `full` and `nogpu` | passes |
 | SoC: first program with `full`, memory latency 1 to 40, with and without stalls | passes |
 | SoC: 1920x1080 at 60 Hz while the GPU draws, `full` | passes, the display never waited |
+| CPU and GPU share cached memory with `cbo.clean` and `cbo.inval`, `default` and `full`, with a trial program that is not in this repository | works, and fails without these instructions |
 | CPU: directed tests, debugger and random programs of Tessara-RV64, with 1, 2 and 4 issues and with the options of `full` and `nogpu` | pass |
 | GPU: 2,607 operations against its C model, with the defaults and with the options of `full` | no difference |
 | Vivado, timing, hardware | **not done** |
@@ -147,5 +156,5 @@ The memory in the simulation is a model with a set latency, not the DDR4 control
 ## Commits of the submodules
 
 This SoC needs a Tessara-RV64 with the correction of its store buffer and with `LV_RF_LUTRAM` and `LV_MUL_DSP`, and a Tessara-VG with
-`rtl/files.f` and the macros `VG_*`. In Tessara-RV64 806e6c5 the store buffer can wait for ever, when three or more stores go to
+`rtl/files.f` and the macros `VG_*`. Sharing cached memory needs a Tessara-RV64 with Zicbom, 906b245 or later. In Tessara-RV64 806e6c5 the store buffer can wait for ever, when three or more stores go to
 lines that are a multiple of 1 MiB apart and the memory is fast: [sim/repro](../sim/repro/README.md).
