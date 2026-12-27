@@ -1,0 +1,13 @@
+ts_pkg.sv
+ts_cdc.sv
+ts_mem_cdc.sv
+ts_mem_arb.sv
+ts_cpu_bus.sv
+ts_bootmem.sv
+ts_periph.sv
+ts_uart.sv
+ts_i2c.sv
+ts_lvram.sv
+ts_display.sv
+ts_reset.sv
+ts_soc.sv

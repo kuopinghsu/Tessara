@@ -1,0 +1,6 @@
+[submodule "Tessara-RV64"]
+	path = Tessara-RV64
+	url = https://github.com/kuopinghsu/Tessara-RV64
+[submodule "Tessara-VG"]
+	path = Tessara-VG
+	url = https://github.com/kuopinghsu/Tessara-VG
