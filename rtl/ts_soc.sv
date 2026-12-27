@@ -305,8 +305,12 @@ module ts_soc
   );
 
   // ============================================================ GPU
-  logic g_irq;
+  logic g_irq;  // from a flip-flop: it crosses to clk
   if (GPU) begin : g_gpu
+    logic irq_g;
+    always_ff @(posedge gpu_clk or negedge gpu_rst_n)
+      if (!gpu_rst_n) g_irq <= 1'b0;
+      else g_irq <= irq_g;
     logic g_awv, g_awr, g_wv, g_wr, g_bv, g_arv, g_arr, g_rv;
     logic [14:0] g_a;
     logic [31:0] g_wd, g_rd;
@@ -361,7 +365,7 @@ module ts_soc
         .s_rready (1'b1),
         .s_rdata  (g_rd),
         .s_rresp  (g_rr),
-        .irq      (g_irq),
+        .irq      (irq_g),
         .m_arvalid(v_arv),
         .m_arready(v_arr),
         .m_araddr (v_ara),
