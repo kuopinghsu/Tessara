@@ -311,7 +311,7 @@ static void test_gpu_error(void)                        /* a pointer that is not
 }
 
 #define AGAIN 0x4F4C444E45573432ull                     /* left in the memory for the program after the reset */
-#define NOTE  0xBFFFF000ull
+#define NOTE  0xBFFFF000ull                             /* and behind it the errors so far */
 
 int main(void)
 {
@@ -323,6 +323,7 @@ int main(void)
     R8(UART + 3) = 0x83; R8(UART) = (uint8_t)div; R8(UART + 1) = (uint8_t)(div >> 8); R8(UART + 3) = 0x03; R8(UART + 2) = 0x07;
     uint64_t dram = (uint64_t)R32(SYS_DRAM_MIB) << 20;
     int again = sim == 1 && R64(NOTE) == AGAIN;
+    if (again) errors = (int)R64(NOTE + 8);
     puts_(again ? "\nTessara SoC, after the reset\n" : "\nTessara SoC\n  CPU ");
     if (!again) { dec(hz / 1000000); puts_(" MHz, memory "); dec(dram >> 20); puts_(" MiB\n"); }
     if (!again && sim != 2) {
@@ -334,6 +335,7 @@ int main(void)
     picture();
     if (sim == 1 && !again) {                           /* reset while the display reads and the GPU draws */
         R64(NOTE) = AGAIN;
+        R64(NOTE + 8) = (uint64_t)errors;
         __asm__("fence.i");                             /* writes the changed lines of the D-cache back */
         if (gpu) vg_drv_draw_path(vg, &dd);
         puts_("  reset\n");
