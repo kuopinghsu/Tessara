@@ -36,6 +36,8 @@ puts "configuration $config: $defines"
 
 create_project tessara $out -part $part -force
 set_property target_language Verilog [current_project]
+# the files come in the order of the compilation; the automatic order loses the top module and disables every file
+set_property source_mgmt_mode None [current_project]
 
 # ------------------------------------------------------------ RTL, in the order of the compilation
 set src {}
