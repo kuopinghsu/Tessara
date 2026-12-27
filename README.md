@@ -16,7 +16,7 @@ vector graphics, DDR4 memory and HDMI output.
 [docs/soc.md](docs/soc.md) describes the structure, the address map, the FPGA build and the limits.
 
 **Not tried yet: Vivado and hardware.** Everything here is tested in simulation only. By the estimate in
-[docs/soc.md](docs/soc.md#size), CPU and GPU together fill about 73 % of the LUTs of the XCKU15P, with the options in
+[docs/soc.md](docs/soc.md#size), CPU and GPU together fill about 75 % of the LUTs of the XCKU15P, with the options in
 `fpga/config/full.cfg`.
 
 ## Start

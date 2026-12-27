@@ -102,10 +102,10 @@ included; its size is known only after Vivado has built it.
 | | Default sizes | `full` | `nogpu` |
 |---|--:|--:|--:|
 | CPU | 357,000 | 174,000 | 256,000 |
-| GPU | 317,000 | 206,000 | - |
+| GPU | 317,000 | 213,000 | - |
 | Rest of the SoC | 4,000 | 4,000 | 4,000 |
-| **Sum** | **678,000** | **384,000** | **260,000** |
-| Part of the LUTs of the XCKU15P | 130 % | **73 %** | 50 % |
+| **Sum** | **678,000** | **391,000** | **260,000** |
+| Part of the LUTs of the XCKU15P | 130 % | **75 %** | 50 % |
 | DSPs | 1,056 | 975 | 30 |
 | Block RAMs of CPU and GPU | | 163 | 72 |
 
@@ -118,7 +118,7 @@ What makes `full` smaller, besides the registers in LUT RAM:
 |---|--:|
 | GPU: dividers of the colour pipelines as DSPs with a table | -17,000 |
 | GPU: arbiter of the bus without a division | -24,000 |
-| GPU: fewer dividers, one set-up engine for the filter | -31,000 |
+| GPU: fewer dividers, one set-up engine for the filter | -24,000 |
 | GPU: list of clipping rectangles in LUT RAM | -2,000 |
 | CPU: multipliers in DSPs | -22,000 |
 | CPU: one load per cycle, smaller queues | -38,000 |
